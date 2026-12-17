@@ -233,6 +233,15 @@ the reader sees, so keep the viewer in mind while writing.
   headings, paragraphs, `-` and `1.` lists, `code`, **bold**, *italic*, fenced
   code and `https` links. **No tables and no HTML**: they show as raw text.
   Write a table as a list (`- **0x01** Plant container`).
+- **Show it when showing beats telling**: a line of its own in `details`
+  `![caption](url)` puts a video or a picture across the text — a demo of a
+  feature, an assembly step, a screen recording of a bug, a photo of the
+  board. Use a path **relative to the diagram** (`./media/demo.mp4`) when the
+  file sits next to the `.takesix.json` (a repository, a docs folder); an
+  `https:` link for a file online; a YouTube, Vimeo or Loom page for a video
+  there. Never invent a file or a URL: link only media that the user gave you
+  or that you saw exist. Write the caption as what the reader should notice,
+  and keep the text around it short: the video is the content.
 
 **Blocks or text: where the parent's text goes**
 - A block opens either into child blocks (`children`) or into text

@@ -82,6 +82,13 @@ Where the diagram shows up:
 
 The server runs locally over stdio: no hosting, nothing leaves the machine.
 
+Videos and pictures in a block's text (`![Demo](./media/demo.mp4)`) play in
+the HTML file when it is written next to the `.takesix.json` (the default for
+a `file`), since their paths are relative to the diagram. The MCP App in the
+conversation runs in a sandbox without access to local files or other sites:
+there a video or a picture shows as a short note with a link to open it, and
+a YouTube, Vimeo or Loom player stays empty.
+
 For the official [MCP Registry](https://registry.modelcontextprotocol.io/) the
 server is described as `io.github.vvapnik/takesix` (`server.json`, `mcpName` in
 `package.json`). `publish.yml` publishes it there on stable releases from 1.0.0
