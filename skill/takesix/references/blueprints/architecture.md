@@ -64,11 +64,18 @@ every level. Descriptions say the technology and the role ("PostgreSQL:
 orders and users"). Configuration, endpoints, schemas and code go to
 `details` of the leaf parts.
 
+## Drawings
+
+Hardware, a network rack, a screen, a message's layout: draw it as a `figure`
+on the block it belongs to ("Draw it yourself" in SKILL.md). Services and their
+calls stay blocks and links: never draw the architecture itself inside one
+block, where it cannot be opened.
+
 ## Example
 
 ```json
 {
-  "takesix": "1.2",
+  "takesix": "1.3",
   "title": "Shop backend",
   "description": "A request goes from top to bottom, operations beside",
   "blocks": [

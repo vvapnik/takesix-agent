@@ -62,11 +62,19 @@ An icon per kind of thing, the same icon for the same kind across levels.
 Titles name the part; descriptions say what is in it, since children are not
 previewed. Long text goes to `details` at the bottom of a branch.
 
+## Drawings
+
+When the peers are things with a look (the parts of a device, rooms, screens,
+options to compare), give them a `figure` each, drawn alike: the same
+`viewBox`, scale and line width, so the reader sees the differences. Or one
+large drawing of the whole with the parts around it ("Draw it yourself" in
+SKILL.md).
+
 ## Example
 
 ```json
 {
-  "takesix": "1.2",
+  "takesix": "1.3",
   "title": "Online shop data",
   "description": "Four domains; open one for its tables",
   "blocks": [

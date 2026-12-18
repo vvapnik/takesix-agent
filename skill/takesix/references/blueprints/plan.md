@@ -49,11 +49,17 @@ with an action ("Migrate the database"), descriptions say the outcome or the
 date. Notes, acceptance criteria and speaker notes go to `details` at the
 bottom of the branch.
 
+## Drawings
+
+Steps stay text. Inside a step, draw what will be built when it has a look: a
+mockup of the screen, the layout of the board, the shape of the target curve
+(`figure`, see "Draw it yourself" in SKILL.md).
+
 ## Example
 
 ```json
 {
-  "takesix": "1.2",
+  "takesix": "1.3",
   "title": "Checkout redesign",
   "description": "Four stages; open one for its tasks",
   "blocks": [

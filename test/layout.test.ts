@@ -70,6 +70,24 @@ describe('textHints', () => {
   })
 })
 
+describe('textHints for a drawing', () => {
+  const drawing = (at: string, title: string, description: string): TakeSixDocument => ({
+    takesix: '1.3', title: 'T', blocks: [{ id: 'x', at, title, description, figure: "<svg viewBox='0 0 1 1'/>" }],
+  })
+
+  it('counts the one line of its caption', () => {
+    expect(textHints(drawing('A1:D4', 'Floor plan', 'Two beds, one tank, a pump'))).toEqual([])
+    expect(textHints(drawing('A1:B2', 'Soil moisture', 'One week in June'))).toEqual([
+      'warning /blocks/0: The caption under the drawing of "x" (2×2), title and description, has 29 characters, about 18 fit on its one line; shorten it or move the rest to details',
+    ])
+  })
+
+  it('asks a small one for neither an icon nor shorter text', () => {
+    expect(textHints(drawing('A1', 'Pump', 'A long description in the tooltip'))).toEqual([])
+    expect(textHints(drawing('A1:C1', 'Pump', 'A long description in the tooltip'))).toEqual([])
+  })
+})
+
 describe('sketch', () => {
   it('draws every level as a grid of block ids', () => {
     const lines = sketch(doc).split('\n')

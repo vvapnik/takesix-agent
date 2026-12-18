@@ -21,6 +21,9 @@ export function layoutHints(doc: TakeSixDocument): string {
 const TITLE_CHARS = [0, 12, 23, 35, 47, 44]
 const DESCRIPTION_CHARS = [0, 15, 30, 45, 57, 57]
 
+// A drawing's caption is one line: title and description together
+const CAPTION_CHARS = [0, 18, 28, 38, 52, 66]
+
 /** Description lines a card of this size shows: one on a one-row card, about five more per extra row. */
 const descriptionLines = (height: number) => 1 + 5 * (height - 1)
 
@@ -36,6 +39,16 @@ export function textHints(doc: TakeSixDocument): string[] {
       const a = areas.get(block.id)
       if (a) {
         const size = `${a.width}×${a.height}`
+        if (block.figure) {
+          // One column or one row: the drawing alone, the text is a tooltip
+          const length = block.title.length + (block.description?.length ?? 0)
+          const fits = CAPTION_CHARS[a.width - 1]!
+          if (a.width > 1 && a.height > 1 && length > fits) {
+            out.push(`warning ${path}/${i}: The caption under the drawing of "${block.id}" (${size}), title and description, has ${length} characters, about ${fits} fit on its one line; shorten it${block.children ? '' : ' or move the rest to details'}`)
+          }
+          if (block.children?.length) level(block.children, `${path}/${i}/children`)
+          return
+        }
         if (a.width === 1) {
           // Icon only: the title shows as a tooltip, the description not at all
           if (!block.icon) out.push(`warning ${path}/${i}/icon: "${block.id}" is one column wide and shows only its icon, but has none; give it an icon (an emoji or an SVG) or widen the block`)

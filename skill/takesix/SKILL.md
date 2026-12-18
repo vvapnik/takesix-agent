@@ -74,7 +74,7 @@ HTML file that opens anywhere.
 
 ```json
 {
-  "takesix": "1.2",
+  "takesix": "1.3",
   "title": "Payments service",
   "description": "How a payment flows from checkout to the bank, in four parts",
   "blocks": [
@@ -95,11 +95,12 @@ HTML file that opens anywhere.
 }
 ```
 
-- **Document:** `takesix: "1.2"`, `title`, `description`, `blocks` (≤6),
+- **Document:** `takesix: "1.3"`, `title`, `description`, `blocks` (≤6),
   `links`, and optionally `journeys`.
 - **Block:** `id` (unique in the whole document), `at`, `title`,
   `description`, and optionally `icon` (one emoji or character, or an
-  inline SVG drawing, see "Icons" below), `shape` (a
+  inline SVG drawing, see "Icons" below), `figure` (a drawing that fills
+  the card, see "Draw it yourself" below), `shape` (a
   flowchart symbol: `terminator`, `decision`, `io`, `subprocess`,
   `loop-start`, `loop-end`; a plain card by default), `tone` (colour by
   meaning: `accent`, `success`, `warning`, `danger`, or a colour of its own
@@ -243,6 +244,50 @@ the reader sees, so keep the viewer in mind while writing.
   or that you saw exist. Write the caption as what the reader should notice,
   and keep the text around it short: the video is the content.
 
+**Draw it yourself**
+- **When the thing has a look, draw it instead of describing it.** `figure`
+  is an inline SVG that fills a card of any size, with the title as a caption
+  under it: a device and its ports, a board's wiring, a floor plan, a screen
+  layout, a packet's fields, a memory map, a curve, a small chart, a map, a
+  state before and after. Ask of every block: "would I sketch this on a
+  whiteboard?" If yes, sketch it. You can draw far more than simple icons:
+  take the space (3×2 cells and more) and draw the real parts, with their real
+  names and numbers.
+- **When not to:** a drawing that only decorates the title (use an `icon`);
+  boxes with arrows (that is what blocks and links are for, and a reader can
+  open those); anything you would have to guess. A drawing is a claim like a
+  sentence: take shapes, counts and values from the source, and say "not to
+  scale" or "example values" in the description when they are.
+- **One or two drawings a screen**, as large as the point they make; the other
+  blocks stay text.
+- **Size.** Give the `viewBox` 100 units per column and 80 per row of the
+  block: `0 0 300 160` for 3×2, `0 0 400 320` for 4×4. The drawing keeps its
+  proportions and is centred. In these units, text is at least 12 (10 for a
+  side note), lines about 2, and nothing that matters is smaller than 8. If
+  it does not fit, make the block larger or draw less, not smaller.
+- **Few words inside**: names of parts and key numbers. The explanation goes
+  into `details` or `children`, and the block opens as usual (the opened screen
+  does not repeat the drawing, so the text must not say "see above").
+- **The caption is one line**: title and description together, about 18
+  characters on two columns, 28 on three, 38 on four, 52 on five, 66 on six.
+  A block one column wide or one row tall shows the drawing alone; title and
+  description go to the tooltip.
+- **Both themes.** Leave the background transparent. Draw lines and text with
+  classes that switch, and use mid tones for the meaning (`#3d6aff` main,
+  `#30a46c` good, `#f5a524` caution, `#e5484d` bad, `#8e8e93` neutral):
+  ```
+  <svg viewBox='0 0 300 160'><style>.l{stroke:#475569;fill:none;stroke-width:2}.t{fill:#334155;font:600 12px sans-serif}.b{fill:#e2e8f0}@media (prefers-color-scheme:dark){.l{stroke:#94a3b8}.t{fill:#e2e8f0}.b{fill:#334155}}</style><rect class='b' x='25' y='40' width='110' height='80' rx='6'/><text class='t' x='80' y='84' text-anchor='middle'>Sensor</text><path d='M135 80h60' stroke='#f5a524' stroke-width='3'/><circle class='l' cx='235' cy='80' r='40'/><text class='t' x='235' y='84' text-anchor='middle'>Pump</text></svg>
+  ```
+- **Strict XML.** The SVG is shown as an image, and an image with one mistake
+  shows nothing: close every tag, quote every attribute (single quotes save
+  escaping in JSON), write `&` as `&amp;`. No scripts, `on…` handlers or
+  outside files; at most 16,384 characters: round the coordinates and repeat
+  shapes with `<defs>` and `<use href='#id'/>`. `validate` checks all this.
+- **Check it with your eyes** when you can open the page or take a
+  screenshot: text inside its box, nothing overlapping, nothing cut off at
+  the edge. When you cannot, do the sums: a character is about 0.6 of the
+  font size wide.
+
 **Blocks or text: where the parent's text goes**
 - A block opens either into child blocks (`children`) or into text
   (`details`), never both; `validate` rejects a block with both. When a block
@@ -339,7 +384,8 @@ these rules hold for all of them.
   about 2 wide, and no text inside (it is too small to read). Use colours
   that read on light and dark backgrounds (mid tones such as `#3d6aff`,
   `#e5484d`, `#30a46c`, `#f5a524`, `#8e8e93`); not black or white.
-- On a one-column block the icon is the whole card, so make it count.
+- On a one-column block the icon is the whole card, so make it count. A
+  drawing with more to say than a small mark is a `figure`.
 
 **Colour**
 - `tone` makes a block stand out for a reason: `accent` for the one block to
