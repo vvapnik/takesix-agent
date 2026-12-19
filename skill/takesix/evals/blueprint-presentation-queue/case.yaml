@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: blueprint-presentation-queue
+expected_outcome: |
+  A presentation to look at: one thought a screen, large drawings with a few words, the key mechanism shown
+  moving, what the speaker says in a journey and details in the text of the blocks; valid and rendered to HTML.

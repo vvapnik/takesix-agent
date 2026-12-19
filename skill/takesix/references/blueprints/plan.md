@@ -1,8 +1,11 @@
-# Blueprint: plan, to-do list, presentation
+# Blueprint: plan, to-do list
 
 Use it for anything read in order: a plan or roadmap, a to-do list, the
-stages of an epic, the outline of a talk or presentation. The order is the
-point, so the layout shows it.
+stages of an epic, an agenda. The order is the point, so the layout shows it.
+
+A plan is navigation, so it stays **text** (`"meta": { "takesix.mode": "explain" }`,
+see `text.md`): a clear hierarchy of names and statuses, no drawings on the
+steps. A talk somebody gives is `presentation.md`.
 
 ## The level
 
@@ -31,9 +34,6 @@ finished or minor steps into one block (`"Done: setup"`) instead.
   lay them out as basic tiles.
 - A plan longer than six steps is grouped: phases on the top level, steps
   inside each phase, all as staircases going the same way.
-- A presentation: one screen, one thought. The top level is the outline in
-  the order of the talk; each block opens into what that part says. Keep it
-  shallow, two or three levels.
 
 ## Arrows
 
@@ -43,17 +43,25 @@ step 1), and then prefer saying it in the description.
 
 ## Icons and text
 
-Status as the icon: ✅ done, ⏳ in progress, ○ not started (for a
-presentation: none, or one per kind of slide). Titles are the step names
-with an action ("Migrate the database"), descriptions say the outcome or the
-date. Notes, acceptance criteria and speaker notes go to `details` at the
+Status as the icon: ✅ done, ⏳ in progress, ○ not started. A parent is done
+when all its children are, and in progress when any has started. Say the
+progress in the document's description ("5 of 17 done, 2 in progress") and on
+a parent ("2 of 4 done"). `tone`: `success` for done, `warning` only for what
+blocks; the rest has none. Titles are the user's own
+names for the steps; a step you name yourself starts with an action ("Migrate the database"), descriptions say the outcome or the
+date. Notes and acceptance criteria go to `details` at the
 bottom of the branch.
+
+## Drawings
+
+Only inside a step, when what will be built has a look: a mockup of the screen,
+the layout of the board (`figure`, see `drawing.md`).
 
 ## Example
 
 ```json
 {
-  "takesix": "1.2",
+  "takesix": "1.3",
   "title": "Checkout redesign",
   "description": "Four stages; open one for its tasks",
   "blocks": [

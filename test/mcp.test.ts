@@ -37,6 +37,7 @@ beforeAll(async () => {
   const server = createServer({
     version: '0.0.0', skillMd: SKILL, formatMd: '# Format', schemaJson: '{}',
     blueprints: {
+      drawing: '# Drawing\n', text: '# Screens to read\n', presentation: '# Blueprint: presentation\n',
       basic: '# Blueprint: basic', architecture: '# Blueprint: architecture', plan: '# Blueprint: plan',
       flowchart: '# Blueprint: flowchart', epic: '{ "takesix": "1.0" }',
     },

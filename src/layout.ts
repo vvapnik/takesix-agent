@@ -6,7 +6,7 @@ import { GRID_SIZE, formatIssues, levelAreas, lintLayout, type Area, type Block,
  */
 export function layoutHints(doc: TakeSixDocument): string {
   const issues = formatIssues(lintLayout(doc))
-  const text = [...gapHints(doc), ...textHints(doc)]
+  const text = [...gapHints(doc), ...textHints(doc), ...pictureHints(doc)]
   if (!issues && !text.length) return ''
   return `Layout hints (the document is valid, but these screens read worse):\n${[issues, ...text].filter(Boolean).join('\n')}\n`
 }
@@ -20,6 +20,9 @@ export function layoutHints(doc: TakeSixDocument): string {
 // A one-column block shows its icon only (index 0: no text).
 const TITLE_CHARS = [0, 12, 23, 35, 47, 44]
 const DESCRIPTION_CHARS = [0, 15, 30, 45, 57, 57]
+
+// A drawing's caption is one line: the title, then what fits of the description
+const CAPTION_CHARS = [0, 18, 28, 38, 52, 66]
 
 /** Description lines a card of this size shows: one on a one-row card, about five more per extra row. */
 const descriptionLines = (height: number) => 1 + 5 * (height - 1)
@@ -36,6 +39,17 @@ export function textHints(doc: TakeSixDocument): string[] {
       const a = areas.get(block.id)
       if (a) {
         const size = `${a.width}×${a.height}`
+        if (block.figure) {
+          // One column or one row: the drawing alone, the text is a tooltip
+          const fits = CAPTION_CHARS[a.width - 1]!
+          // A description over children is also their screen's header, and cannot move to details
+          const length = block.title.length + (block.children?.length ? 0 : block.description?.length ?? 0)
+          if (a.width > 1 && a.height > 1 && length > fits) {
+            out.push(`warning ${path}/${i}: The caption of "${block.id}" (${size}), ${block.children?.length ? 'its title,' : 'title and description together,'} has ${length} characters, about ${fits} fit under its drawing; shorten it or move the rest to details`)
+          }
+          if (block.children?.length) level(block.children, `${path}/${i}/children`)
+          return
+        }
         if (a.width === 1) {
           // Icon only: the title shows as a tooltip, the description not at all
           if (!block.icon) out.push(`warning ${path}/${i}/icon: "${block.id}" is one column wide and shows only its icon, but has none; give it an icon (an emoji or an SVG) or widen the block`)
@@ -56,6 +70,36 @@ export function textHints(doc: TakeSixDocument): string[] {
     })
   }
   level(doc.blocks, '/blocks')
+  return out
+}
+
+/** `meta` key that says how a document, or a block's inside, is meant: to be looked at or read. */
+export const MODE_KEY = 'takesix.mode'
+/** Most characters of titles and descriptions on one screen that is looked at. */
+const SHOW_CHARS = 240
+
+/**
+ * Screens meant to be looked at (`meta: {"takesix.mode": "show"}` on the
+ * document or a block, inherited downwards) that are text after all.
+ */
+export function pictureHints(doc: TakeSixDocument): string[] {
+  const out: string[] = []
+  const modeOf = (meta: Record<string, unknown> | undefined, inherited: unknown) => meta?.[MODE_KEY] ?? inherited
+  const level = (blocks: Block[], path: string, name: string, mode: unknown) => {
+    // A flowchart's shapes are its picture
+    if (mode === 'show' && !blocks.some(b => b.shape)) {
+      const drawn = blocks.filter(b => b.figure || b.icon?.trim().startsWith('<svg')).length
+      if (drawn * 2 < blocks.length) {
+        out.push(`warning ${path}: ${name} is meant to be looked at, but ${drawn} of its ${blocks.length} blocks have a drawing; give them a "figure" (kit:… or your own SVG), or mark the block "${MODE_KEY}": "explain" if its inside is for reading`)
+      }
+      const chars = blocks.reduce((n, b) => n + b.title.length + (b.description?.length ?? 0), 0)
+      if (chars > SHOW_CHARS) out.push(`warning ${path}: ${name} has ${chars} characters on its cards, about ${SHOW_CHARS} is enough to look at; move text into details or into the drawings`)
+    }
+    blocks.forEach((b, i) => {
+      if (b.children?.length) level(b.children, `${path}/${i}/children`, `The screen "${b.title}"`, modeOf(b.meta, mode))
+    })
+  }
+  level(doc.blocks, '/blocks', 'The top level', modeOf(doc.meta, undefined))
   return out
 }
 

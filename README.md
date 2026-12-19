@@ -13,7 +13,11 @@ This repository holds:
 
 - **`skill/takesix/`** — an Agent Skill for Claude. It teaches the agent how to
   design a readable takesix document, then checks and renders it with the
-  bundled script. Nothing to install besides Node.js 18+.
+  bundled script. Nothing to install besides Node.js 18+. Screens that are
+  looked at (a system, a comparison, a talk) are drawn; plans, lists and
+  documents stay text. `preview` and `video` also use a Chrome-like browser
+  already on the machine and Node.js 22+, `video` uses ffmpeg too; everything
+  else works without them.
 - **`@takesix/mcp`** — an MCP server with the same rules and checks, for any
   MCP client. In apps that support [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview)
   the diagram opens right in the conversation.
@@ -59,9 +63,10 @@ What it offers:
 
 - **`guide`** tool: the format and the rules that make a diagram readable (the
   text of the skill). The server's instructions tell the agent to read it first.
-  With a `type` (`basic`, `architecture`, `plan`, `flowchart`) it returns the
-  blueprint for that kind of diagram; `epic` returns an example that combines
-  them.
+  With a `type` it returns one more part: `drawing` (signs, your own SVG,
+  motion), `text` (screens to read), the blueprint of one kind of diagram
+  (`basic`, `architecture`, `presentation`, `plan`, `flowchart`), or `epic`, an
+  example that combines them.
 - **`validate`** tool: checks a document (as JSON or a `.takesix.json` path),
   lists problems with their JSON paths, or sums up the diagram's shape. A
   valid document can still get layout hints: arrows with a block in their way,
@@ -81,6 +86,13 @@ Where the diagram shows up:
 | claude.ai in the browser | needs a remote server (not yet) | — |
 
 The server runs locally over stdio: no hosting, nothing leaves the machine.
+
+Videos and pictures in a block's text (`![Demo](./media/demo.mp4)`) play in
+the HTML file when it is written next to the `.takesix.json` (the default for
+a `file`), since their paths are relative to the diagram. The MCP App in the
+conversation runs in a sandbox without access to local files or other sites:
+there a video or a picture shows as a short note with a link to open it, and
+a YouTube, Vimeo or Loom player stays empty.
 
 For the official [MCP Registry](https://registry.modelcontextprotocol.io/) the
 server is described as `io.github.vvapnik/takesix` (`server.json`, `mcpName` in
@@ -104,6 +116,8 @@ Then ask for an overview of something structured — a codebase, a spec, a plan
 ```bash
 node skill/takesix/scripts/takesix.mjs validate answer.takesix.json
 node skill/takesix/scripts/takesix.mjs sketch answer.takesix.json
+node skill/takesix/scripts/takesix.mjs preview answer.takesix.json -o pictures
+node skill/takesix/scripts/takesix.mjs video media/queue.svg -o media/queue.mp4 --seconds 10
 node skill/takesix/scripts/takesix.mjs render answer.takesix.json -o answer.html
 ```
 
@@ -111,12 +125,19 @@ node skill/takesix/scripts/takesix.mjs render answer.takesix.json -o answer.html
   success prints a one-line summary of the diagram's shape, plus layout hints
   when an arrow has a block in its way, arrows cross, or a title or
   description is longer than its block shows (budgets measured on a
-  MacBook Pro 13" screen).
+  MacBook Pro 13" screen), or when a screen marked
+  `"meta": { "takesix.mode": "show" }` is mostly text.
+- Figures may be written short: `"figure": "kit:database PostgreSQL"` (a ready
+  sign with a name) or `"figure": "file:./board.svg"`. The script writes the SVG
+  into the document, so the `.takesix.json` stays complete on its own.
 - `sketch` prints every level as a text grid, so the agent can check where its
   blocks sit on the 6×6 grid before rendering.
+- `preview` writes a PNG of every screen, so the agent can look at what it drew.
+- `video` records an animated SVG (CSS or SMIL) as an MP4.
 - `render` validates, then writes **one self-contained HTML file**: the
   document and the viewer (React and `@takesix/react`) are inlined, so it opens
-  from disk, without a network, and works as an artifact.
+  from disk, without a network, and works as an artifact. Local videos and
+  pictures up to 10 MB each are put into the page.
 
 The HTML files from `render` and `show` carry a small "Made with TakeSix" link
 in the bottom right corner. To leave it out: `render --no-credit`,

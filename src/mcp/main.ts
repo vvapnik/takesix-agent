@@ -15,7 +15,9 @@ const server = createServer({
   version: JSON.parse(read('package.json')).version,
   skillMd: read('skill', 'takesix', 'SKILL.md'),
   blueprints: Object.fromEntries(BLUEPRINT_TYPES.map(type =>
-    [type, read('skill', 'takesix', 'references', 'blueprints', type === 'epic' ? 'epic.takesix.json' : `${type}.md`)])) as Record<BlueprintType, string>,
+    [type, type === 'drawing' || type === 'text'
+      ? read('skill', 'takesix', 'references', `${type}.md`)
+      : read('skill', 'takesix', 'references', 'blueprints', type === 'epic' ? 'epic.takesix.json' : `${type}.md`)])) as Record<BlueprintType, string>,
   formatMd: read('skill', 'takesix', 'references', 'format.md'),
   schemaJson: readFileSync(require.resolve('@takesix/core/schema.json'), 'utf8'),
   appJs: read('dist', 'app', 'app.js'),

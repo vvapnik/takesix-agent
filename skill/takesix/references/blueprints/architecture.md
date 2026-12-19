@@ -1,6 +1,6 @@
 # Blueprint: architecture
 
-Use it for a system, a codebase, an infrastructure: what it consists of and
+Use it for a system, a codebase, an infrastructure, a data model: what it consists of and
 how data moves between the parts. Think of the levels of C4: the top level is
 the system in its context (users, the system, the systems it talks to) or
 its main layers; each level below opens one container or layer into its
@@ -19,11 +19,12 @@ stands beside the column, unlinked.
 ```
 Layers with a concern beside            Hub: one centre, its neighbours
    A  B  C  D  E  F                        A  B  C  D  E  F
-1  ·  cl cl ·  ·  ·                     1  ·  ·  n1 n1 ·  ·
+1  ·  cl cl ·  ·  ·                     1  n1 n1 ·  ·  n2 n2
 2  ·  ·  ·  ·  ·  ·                     2  ·  ·  ·  ·  ·  ·
-3  ·  pl pl ·  op op                    3  n2 n2 h  h  n3 n3
-4  ·  ·  ·  ·  ·  ·                     4  ·  ·  ·  ·  ·  ·
-5  ·  db db ·  ·  ·                     5  ·  ·  n4 n4 ·  ·
+3  ·  pl pl ·  op op                    3  ·  h  h  h  h  ·
+4  ·  ·  ·  ·  ·  ·                     4  ·  h  h  h  h  ·
+5  ·  db db ·  ·  ·                     5  ·  ·  ·  ·  ·  ·
+                                        6  n3 n3 ·  ·  n4 n4
 
 Main block with helpers                 Tree: one part fans out
    A  B  C  D  E  F                        A  B  C  D  E  F
@@ -35,7 +36,8 @@ Main block with helpers                 Tree: one part fans out
 ```
 
 - **Layers** suit services and web apps (the request path).
-- **Hub** suits one central service or database with its clients around it.
+- **Hub** suits one central service, database or table with its neighbours
+  around it.
 - **Main block with helpers**: a tall or wide block draws the eye first; give
   it to the part the level is about, the helpers stay small beside it.
 - **Tree** suits a gateway or a router that dispatches to several parts.
@@ -57,32 +59,77 @@ level where both stand, and name the module in the API's description or
 details. Keep about as many arrows as blocks; dependencies everyone knows
 ("everything logs") stay unlinked.
 
-## Icons and text
+## Nodes
 
-One icon per kind of part (⬡ service, ◫ storage, ◉ client, ⚙ job), the same on
-every level. Descriptions say the technology and the role ("PostgreSQL:
-orders and users"). Configuration, endpoints, schemas and code go to
-`details` of the leaf parts.
+**Every node is a drawing with its name on it**, two columns by two rows, or one
+row where arrows need the space (`"meta": { "takesix.mode": "show" }` on the document, see `drawing.md`): the
+technology or product on the drawing, its role in the caption. `kit:…` signs
+cover most of them. One sign per kind of part, the same on every level.
+
+- A group of alike parts is one block whose drawing shows them together (six
+  small signs with their names); it opens into one node each.
+- **The path of a request is motion.** Draw it once, animated, where the reader
+  asks "how does it work?": as a wide block on the level where it happens, not
+  over the whole architecture.
+- Never draw the architecture itself inside one block: nodes are blocks and
+  calls are links, so that a reader can open them.
+- A leaf that is a board, a rack, a screen or a message gets a drawing of its
+  own. Configuration, endpoints, schemas and code go to `details`.
+
+## A data model
+
+A hub: the central table (or a group, "Order and its lines", when it has more
+tables of its own) in the middle, its neighbours around. A table is a sign with
+its name (`person`, `card`, `truck` for what it holds, `table` when nothing
+fits); the arrow runs the way its verb reads (customer "places" order, payment
+"pays" order), dashed when optional. The columns are in the table's
+`details`: name, type, key.
+
+## A large system
+
+Do the inventory on paper first (SKILL.md). With thirty services, the top level
+is not the six most important ones but four to six **groups** everything
+belongs to: by layer ("Edge", "Services", "Data"), by domain, or by who runs
+them. Then mark each object: nested in which group, drawn as what, and which
+two or three deserve more: a process worth an animation, a part complex enough
+for a diagram of its own. The rest are signs with a line of text inside.
 
 ## Example
 
 ```json
 {
-  "takesix": "1.2",
-  "title": "Shop backend",
-  "description": "A request goes from top to bottom, operations beside",
+  "takesix": "1.3",
+  "title": "Online shop",
+  "description": "Web and mobile apps, one API, one database",
+  "meta": { "takesix.mode": "show" },
   "blocks": [
-    { "id": "clients", "at": "B1:C1", "icon": "◉", "title": "Clients", "description": "Web and mobile apps" },
-    { "id": "api", "at": "B3:C3", "icon": "⬡", "title": "API", "description": "REST, auth, orders" },
-    { "id": "db", "at": "B5:C5", "icon": "◫", "title": "Database", "description": "PostgreSQL" },
-    { "id": "ops", "at": "E3:F3", "icon": "⚙", "title": "Operations", "description": "Logs, metrics, deploys" }
+    { "id": "clients", "at": "B1:C2", "title": "Shoppers", "figure": "kit:phone Web and mobile" },
+    { "id": "api", "at": "B3:C4", "title": "Orders, login", "figure": "kit:server REST API" },
+    { "id": "db", "at": "B5:C6", "title": "Orders, stock", "figure": "kit:database PostgreSQL" },
+    { "id": "ops", "at": "E3:F4", "title": "Watches it all", "figure": "kit:curve Grafana" }
   ],
-  "links": [
-    { "id": "l1", "from": "clients", "to": "api", "label": "HTTPS" },
-    { "id": "l2", "from": "api", "to": "db", "label": "SQL" }
-  ]
+  "links": []
 }
 ```
+
+Nodes two rows tall leave no free row for arrows between three layers, and a
+longer path does not fit at all. Then turn right at the bottom, one-row nodes
+with a wide drawing (a sign, the name and a side note next to it) above:
+
+```
+Four hops, then what the last one uses
+   A  B  C  D  E  F
+1  cl cl cl ·  op op     clients; operations beside, unlinked
+2  ·  ·  ·  ·  ·  ·
+3  gw gw gw ·  db db     gateway
+4  ·  ·  ·  ·  db db
+5  ap ap ap ·  q  q      API → database, API → queue
+6  ap ap ap ·  q  q
+```
+
+**An external service used by one part only** (Stripe by billing, S3 by the
+export worker) stands inside that part's parent, beside its user, with
+"external" in the caption. One that several parts use stands on their level.
 
 ## Avoid
 
