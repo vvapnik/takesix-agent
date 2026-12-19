@@ -2,7 +2,7 @@
 
 The default. Use it when the parts of the subject are peers and no order or
 flow between them is the point: the parts of a document, the domains of a
-data model, the options of a comparison, the subtasks of a milestone. When
+business, the options of a comparison, the subtasks of a milestone. When
 something flows (requests, steps, a plan), take another blueprint.
 
 ## The level
@@ -12,10 +12,10 @@ screen should look composed, not packed into a corner:
 
 - about as much free space to the left as to the right, above as below;
 - an empty row between rows of blocks, so the eye separates them;
-- blocks two columns wide: one row tall for a name alone, two rows (a
-  square: two-line title, about 90 characters of description) when it has
-  a description, as in the 2×2 variants below; see the text budget in
-  SKILL.md.
+- blocks as big as their text: a name alone takes two columns by one row; a
+  name with a line, the usual case, three columns by one row: shorten the line
+  to about 30 characters; only text that needs three lines or more two columns
+  by two rows. A tall card with a line or two is an empty box. The text budget is in `text.md`.
 
 Places by number of blocks (`·` is an empty cell):
 
@@ -35,9 +35,14 @@ Places by number of blocks (`·` is an empty cell):
 4  ·  d  d  e  e  ·                  4  d  d  e  e  f  f
 ```
 
-With descriptions, make each block two rows tall and keep the empty row:
-4 blocks at `B1:C2`, `D1:E2`, `B4:C5`, `D4:E5`; 6 blocks at `A1:B2`,
-`C1:D2`, `E1:F2`, `A4:B5`, `C4:D5`, `E4:F5`.
+The places above are for names alone. With a line of text:
+
+| Blocks | A line: 3×1 | Three lines and more: 2×2 |
+|---|---|---|
+| 3 | `B1:E1`, `B3:E3`, `B5:E5` | `A3:B4`, `C3:D4`, `E3:F4` |
+| 4 | `A2:C2`, `D2:F2`, `A4:C4`, `D4:F4` | `B1:C2`, `D1:E2`, `B4:C5`, `D4:E5` |
+| 5 | `A1:C1`, `D1:F1`, `A3:C3`, `D3:F3`, `B5:E5` | `A1:B2`, `C1:D2`, `E1:F2`, `B4:C5`, `D4:E5` |
+| 6 | `A1:C1`, `D1:F1`, `A3:C3`, `D3:F3`, `A5:C5`, `D5:F5` | `A1:B2`, `C1:D2`, `E1:F2`, `A4:B5`, `C4:D5`, `E4:F5` |
 
 Two blocks: `"B3:C3"` and `"D3:E3"`, or one above the other in `B:E`,
 rows 2 and 4. One block alone means the level is not needed: fold it into
@@ -64,11 +69,12 @@ previewed. Long text goes to `details` at the bottom of a branch.
 
 ## Drawings
 
-When the peers are things with a look (the parts of a device, rooms, screens,
-options to compare), give them a `figure` each, drawn alike: the same
-`viewBox`, scale and line width, so the reader sees the differences. Or one
-large drawing of the whole with the parts around it ("Draw it yourself" in
-SKILL.md).
+Peers with a look (the parts of a device, rooms, screens, products, options to
+compare) are a `show` screen: a `figure` each, drawn alike, with the same
+`viewBox`, scale and line width, so the reader sees the differences (see
+`drawing.md`). Topics of a document are an `explain` screen and stay text: tiles
+when a reader picks any of them, full-width rows when the order of the document
+matters (chapters).
 
 ## Example
 
@@ -78,10 +84,10 @@ SKILL.md).
   "title": "Online shop data",
   "description": "Four domains; open one for its tables",
   "blocks": [
-    { "id": "catalog", "at": "B2:C2", "icon": "◫", "title": "Catalog", "description": "Products, prices, stock" },
-    { "id": "orders", "at": "D2:E2", "icon": "◫", "title": "Orders", "description": "Carts, orders, payments" },
-    { "id": "people", "at": "B4:C4", "icon": "◫", "title": "Customers", "description": "Accounts and addresses" },
-    { "id": "ship", "at": "D4:E4", "icon": "◫", "title": "Shipping", "description": "Parcels and carriers" }
+    { "id": "catalog", "at": "A2:C2", "icon": "◫", "title": "Catalog", "description": "Products, prices, stock" },
+    { "id": "orders", "at": "D2:F2", "icon": "◫", "title": "Orders", "description": "Carts, orders, payments" },
+    { "id": "people", "at": "A4:C4", "icon": "◫", "title": "Customers", "description": "Accounts and addresses" },
+    { "id": "ship", "at": "D4:F4", "icon": "◫", "title": "Shipping", "description": "Parcels and carriers" }
   ]
 }
 ```

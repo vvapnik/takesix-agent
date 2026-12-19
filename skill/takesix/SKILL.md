@@ -1,51 +1,51 @@
 ---
 name: takesix
-description: Answer with a TakeSix diagram instead of a long wall of text — a zoomable diagram with at most six blocks per screen, saved as JSON and rendered to a single self-contained HTML file. Use this whenever the user asks to explain, map, summarize or give an overview of something with structure (a codebase, a system's architecture, a document, a data model, a plan or roadmap, a process, a comparison) and the honest answer would otherwise be many sections of prose; also when they ask for a TakeSix / takesix diagram, a ".takesix.json" file, a "diagram I can click into", or want to "visualize" such structure. Prefer it over long Markdown answers with nested headings and bullet lists.
+description: Show or explain something as a TakeSix diagram instead of a long wall of text — drawn, zoomable screens with at most six blocks each, saved as JSON and rendered to a single self-contained HTML file. Use this whenever the user asks to explain, map, summarize, present or give an overview of something with structure (a codebase, a system's architecture, a document, a data model, a device, a plan or roadmap, a process, a comparison, a talk or slides) and the honest answer would otherwise be many sections of prose; also when they ask for a TakeSix / takesix diagram, a ".takesix.json" file, a "diagram I can click into", or want to "visualize" such structure. Prefer it over long Markdown answers with nested headings and bullet lists.
 compatibility: Needs Node.js 18+ to run the bundled scripts/takesix.mjs (no npm install).
 ---
 
-# TakeSix: answer with a diagram, not a wall of text
+# TakeSix: show it, do not write it up
 
 A TakeSix diagram shows **at most six blocks on a screen**. Every block can open
-into up to six more, as deep as needed. The reader gets the gist on the first
-screen and clicks for depth, instead of scrolling through pages of prose.
-Arrows join the blocks of one screen. A block that needs explaining in prose
-opens into that text instead of more blocks.
+into up to six more, or into text. The reader gets the gist on the first screen
+and clicks for depth.
 
-Your answer is a JSON document. A bundled script checks it and turns it into one
-HTML file that opens anywhere.
+Splitting a text into blocks is only half of the job. When the subject can be
+**seen** (a system, a device, a comparison, a talk), the reader should
+recognise it from pictures, with a name on each and a few words below. A
+screen of cards with sentences is still a wall of text, only cut into pieces.
+
+Your answer is a JSON document. A bundled script checks it, draws ready signs
+into it and turns it into one HTML file that opens anywhere.
 
 ## Workflow
 
-1. **Understand the subject first.** Read the code, document or plan you are
-   explaining. The diagram is only as good as the understanding behind it.
-2. **Pick a blueprint** for the top level (see "Pick a blueprint" below) and
-   read its file in `references/blueprints/`: it says how to lay out the
-   level, where arrows go and how to divide into levels.
-3. **Design the tree before writing JSON.** Answer the user's question with the
-   top level: 3–6 blocks that together say the whole thing. Then, for each block,
-   ask "what would the reader want when they click this?" and give it up to six
-   children (see Nesting below: a block may switch to another blueprint). Two
-   to four levels are usually enough; stop when a block is self-explanatory.
-   Lay out each level on its 6×6 grid as its blueprint says: sketch where
-   every block goes and trace every arrow before writing JSON.
-4. **Write the document** to a file named `<topic>.takesix.json` (format below,
-   full spec in `references/format.md`).
-5. **Validate** and fix until it passes:
+1. **Understand the subject first.** Read the code, document or plan. The
+   diagram is only as good as the understanding behind it.
+2. **Take inventory** of what you want to show and group it ("Inventory").
+   No JSON and no drawing before this is done.
+3. **Choose how each screen is meant: to look at or to read** ("Look or
+   read"), and pick a blueprint for it.
+4. **Plan the screens.** For every screen: what does the reader see first?
+   Place the blocks on the 6×6 grid and trace every arrow.
+5. **Write `<topic>.takesix.json`.** First read the file for the kind of screen:
+   `references/drawing.md` to look at (then every block gets a `figure`),
+   `references/text.md` to read.
+6. **Validate**, and fix errors and hints until it is clean:
    ```bash
    node <this-skill-dir>/scripts/takesix.mjs validate <topic>.takesix.json
    ```
-   Errors come with JSON paths (`/blocks/2/children: 7 blocks on one level…`,
-   `/blocks/3/at: Blocks "api" and "db" overlap at C2`). On success it prints a
-   one-line summary; if it says some links join blocks of different levels,
-   link the blocks that contain them instead: such links are never drawn.
-   **Layout hints** (an arrow with a block in its way, arrows that cross) do
-   not fail validation, but fix them: move the blocks and validate again.
-   To see what you placed, print every level as a text grid:
+   It also replaces `kit:…` and `file:…` figures in the file with their SVG.
+   `sketch` instead of `validate` prints every level as a text grid.
+7. **Look at it.** Text checks do not see a bad drawing:
    ```bash
-   node <this-skill-dir>/scripts/takesix.mjs sketch <topic>.takesix.json
+   node <this-skill-dir>/scripts/takesix.mjs preview <topic>.takesix.json -o <temp folder>
    ```
-6. **Render** one self-contained HTML page:
+   writes a PNG of every screen. Open the pictures (the top level and every
+   screen with a drawing of your own) and fix what is cut off, overlapping,
+   empty, off-centre or unclear. With drawings of your own, look once more with
+   `--dark`. No browser on the machine: go on without.
+8. **Render** one self-contained HTML page:
    ```bash
    node <this-skill-dir>/scripts/takesix.mjs render <topic>.takesix.json -o <topic>.html
    ```
@@ -61,7 +61,7 @@ HTML file that opens anywhere.
    - **Where you can publish an HTML artifact or send files:** do that with
      this file.
    - **Only on the user's own machine** (a CLI or IDE agent): give the path.
-7. **Reply briefly: the diagram is the answer.** At most three sentences, under
+9. **Reply briefly: the diagram is the answer.** At most three sentences, under
    80 words, plus the file path: what the diagram covers in one line, and which
    block to open first and why. No lists, no headings, and do not name the
    blocks or links one by one — not as prose, not as bullets. That would be the
@@ -70,24 +70,78 @@ HTML file that opens anywhere.
    > `payments.takesix.json`). Start with "Public API": every charge enters
    > there, and its arrows lead to the rest.
 
+## Inventory
+
+**Write it down** as a short list (in your reasoning or a scratch file, not in
+the answer) before you design anything; done in the head, it gets skipped. For a large system this is most of the work.
+
+1. **List the objects** the reader should come to know, from the source: parts,
+   people, stores, steps, outcomes. Not files, unless files are the subject.
+2. **Nest:** which objects are *part of* another? They go inside it and
+   disappear from this screen. Ask of each: "would the reader miss it here, or
+   only after opening its parent?"
+3. **Group** the rest by meaning until every screen has at most six: by layer,
+   by role, by stage, one principle per screen. Name each group; a group you
+   cannot name is not a group. Alike things with one role (five plugins, nine
+   tables) become one block whose drawing shows them together.
+4. **Give each object a way to be shown:**
+
+| What matters about the object | Show it as |
+|---|---|
+| What it is | a sign with its name (`kit:…`) |
+| What it looks like, how it is laid out, how much there is | a drawing of your own |
+| That something moves, changes, or happens in turns | an animated drawing; a story with a beginning and an end: a short video |
+| That it has parts that work together | a diagram of its own inside (`children`) |
+| Rules, reasons, code, numbers to look up | text (`details`) |
+
+For example, "how TakeSix fits together" (24 objects, four on the top level):
+
+| Object | Goes into | Shown as |
+|---|---|---|
+| Agent | top level | sign; opens into the parts below |
+| Write, check, fix loop | Agent | **animation**: it happens in turns |
+| Skill, script, MCP server | Agent | signs, text inside |
+| The format | top level | sign; opens into drawings of the grid and of nesting |
+| Viewer | top level | sign; opens into its parts |
+| VS Code, Obsidian, wiki, chat… (6) | one group, "Where it opens" | one drawing of all six; a sign each inside |
+
+## Look or read
+
+Decide for the document, and again for a block whose inside is different. Say
+it in `meta`, so the checks fit: `"meta": { "takesix.mode": "show" }` or
+`"explain"`. The inside of a block inherits it.
+
+| | **show**: to look at | **explain**: to read |
+|---|---|---|
+| For | architecture, data flow, a data model, a device, an interface, a comparison, numbers, a talk or presentation | a document, rules, findings, a walk through code, a long answer; **always** for plans, to-do lists, checklists, agendas and tables of contents |
+| A card | a drawing with the name on it, a few words in the caption | an icon (or a status), a title, one line |
+| Text lives | in `details` | on the cards and in `details` |
+| A card with text only | the exception: say why to yourself | normal |
+| Read | `references/drawing.md` | `references/text.md` |
+
+- Plans and contents are navigation: break the text into a clear hierarchy and
+  leave it text. What is *inside* an item may still be drawn (the screen to be
+  built, the layout of a board).
+- The same subject can be either. "Explain the auth rules" is read; "show how
+  auth works" is looked at. When in doubt about a system or a process: show.
+- Parts of a `show` diagram that end in reasoning or code are read: that is
+  what the `details` of a block are for.
+
 ## The format in brief
 
 ```json
 {
   "takesix": "1.3",
   "title": "Payments service",
-  "description": "How a payment flows from checkout to the bank, in four parts",
+  "description": "From checkout to the bank",
+  "meta": { "takesix.mode": "show" },
   "blocks": [
     {
-      "id": "api",
-      "at": "A2:B2",
-      "icon": "⬡",
-      "title": "Public API",
-      "description": "REST endpoints the shop calls",
-      "children": [ { "id": "api-charge", "at": "A3:B3", "title": "POST /charges", "description": "Creates a charge" } ]
+      "id": "api", "at": "A2:B3", "title": "Public API", "figure": "kit:server Node.js",
+      "children": [ { "id": "api-charge", "at": "B2:C3", "title": "Creates a charge", "figure": "kit:card POST /charges" } ]
     },
     {
-      "id": "worker", "at": "E2:F2", "title": "Settlement worker", "description": "Talks to the bank",
+      "id": "worker", "at": "E2:F3", "title": "Settlement", "figure": "kit:gear Worker",
       "details": "Runs every 5 minutes. Retries a failed transfer **three times**, then flags it."
     }
   ],
@@ -95,46 +149,41 @@ HTML file that opens anywhere.
 }
 ```
 
-- **Document:** `takesix: "1.3"`, `title`, `description`, `blocks` (≤6),
-  `links`, and optionally `journeys`.
-- **Block:** `id` (unique in the whole document), `at`, `title`,
-  `description`, and optionally `icon` (one emoji or character, or an
-  inline SVG drawing, see "Icons" below), `figure` (a drawing that fills
-  the card, see "Draw it yourself" below), `shape` (a
-  flowchart symbol: `terminator`, `decision`, `io`, `subprocess`,
-  `loop-start`, `loop-end`; a plain card by default), `tone` (colour by
-  meaning: `accent`, `success`, `warning`, `danger`, or a colour of its own
-  as `"#RRGGBB"`; see "Colour" below), and either `children` (≤6) or
-  `details` (Markdown text) — never both.
+- **Document:** `takesix`, `title`, `description`, `blocks` (≤6), `links`, and
+  optionally `journeys` and `meta`.
+- **Block:** `id` (unique in the whole document), `at`, `title`, and
+  optionally `description`, `figure` (a drawing that fills the card),
+  `icon` (an emoji, a character or a small SVG beside the title), `shape` (a
+  flowchart symbol), `tone` (colour by meaning), `meta`, and either `children`
+  (≤6) or `details` (Markdown text) — never both.
 - **Place** (`at`, required): every level is a grid of 6 columns `A`–`F` and
-  6 rows `1`–`6`, like a spreadsheet. A block covers one cell (`"B3"`) or a
-  rectangle, top-left and bottom-right corners included (`"A1:C2"` is three
-  columns wide, two rows tall). Blocks of one level must not overlap. The order
-  of the array does not matter; the grid alone decides where a block is.
+  6 rows `1`–`6`. A block covers one cell (`"B3"`) or a rectangle, corners
+  included (`"A1:C2"` is three columns wide, two rows tall). Blocks of one
+  level must not overlap. The order of the array does not matter.
 - **Link:** `from`, `to` (ids of two blocks of one level), optional `label`,
   `direction`: `forward` (default), `both`, `none`, and `style`: `solid`
   (default), `dashed`, `dotted`.
-- **Journey** (optional, only when the user wants a tour, a walkthrough or a
-  presentation of the diagram): `{ "id", "title", "steps": [...] }` in
-  `journeys`. A step shows one screen: `{ "in": "<block id>" }` the screen
-  inside a block, `{ "at": "<block id>" }` its level with the block
-  outlined, `{}` the top level; optional `label` (a short caption),
-  `duration` (seconds when it plays) and `notes` (Markdown, like speaker
-  notes). Start with the top level, then follow the story: viewers move
-  between steps level by level, so neighbouring steps close in the tree read
-  best.
+- **Journey** (for a talk, a tour, a walkthrough): `{ "id", "title", "steps": [...] }`
+  in `journeys`. A step shows one screen: `{ "in": "<block id>" }` the screen
+  inside a block, `{ "at": "<block id>" }` its level with the block outlined,
+  `{}` the top level; optional `label` and `notes`
+  (Markdown, speaker notes).
+- **Headers:** the top level shows the document's `title` and `description`, an
+  opened block shows its own. So a title must also work as a heading: "The
+  viewer", not "Draws it"; "The species picker" under a drawing that says
+  "Breeder". No "Overview" block.
 
 ## Pick a blueprint
 
-Each kind of diagram has its own layout and its own rules for arrows. Pick
-one for the top level and read its file before laying out; a block deeper
-down may take another one (see Nesting).
+Each kind of screen has its own layout and its own rules for arrows. Read its
+file before laying out; a block deeper down may take another one.
 
 | The subject | Blueprint | File |
 |---|---|---|
-| Peers with no order: parts, domains, options, subtasks | Basic blocks: centred, room between | `references/blueprints/basic.md` |
-| A system, a codebase, infrastructure | Architecture: layers along the request, a hub, a tree | `references/blueprints/architecture.md` |
-| A plan, a to-do list, the outline of a talk | Plan: a staircase, each step one column to the right | `references/blueprints/plan.md` |
+| A system, a codebase, infrastructure, a data model | Architecture: drawn nodes, layers along the request, a hub, a tree | `references/blueprints/architecture.md` |
+| A talk, slides, a pitch | Presentation: one thought a screen, one large drawing | `references/blueprints/presentation.md` |
+| Peers with no order: parts, domains, options | Basic blocks: centred, room between | `references/blueprints/basic.md` |
+| A plan, a to-do list, an agenda | Plan: a staircase, text | `references/blueprints/plan.md` |
 | An algorithm, a procedure with conditions and loops | Flowchart: ISO 5807 shapes, one main column | `references/blueprints/flowchart.md` |
 
 When unsure, take basic blocks.
@@ -171,139 +220,7 @@ Epic: card payments                    plan: milestones as a staircase, status i
          └─ Save the charge            details: the SQL snippet and why it is idempotent
 ```
 
-## How to make it readable
-
-These rules come from reviewing real generated diagrams. They are about what
-the reader sees, so keep the viewer in mind while writing.
-
-**Headers and cards**
-- The screen header shows the document's `title` + `description` on the top
-  level, and the opened block's `title` + `description` below it. Write a real
-  description for the document and for every block with children: it is the
-  first sentence the reader sees on that screen. Do not add an "Overview" block
-  for this.
-- A card shows only icon, title, one line of description and what it opens
-  into: "N more inside" for children, "Read" for text. Children are not
-  previewed, so the title and description must say what is inside. The
-  opened screen shows the block's whole description in its header.
-- **Text must fit the block's size.** A card never shrinks its text: a
-  description longer than the card holds is cut off with "…", and a long
-  title pushes the description out. The budget is set by the narrowest place
-  a diagram is shown: **embedded in a chat column, about 720px wide**, where
-  the grid's cells are square. A laptop screen stretches the grid (up to
-  2:1) and shows more, so text that fits the chat fits everywhere.
-
-  What each width shows (characters on one line, with an icon beside the
-  text, Cyrillic; Latin fits about 5% more):
-
-  | Width (columns) | 1 | 2 | 3 | 4 | 5 | 6 |
-  |---|---|---|---|---|---|---|
-  | Shows | icon only | short title | title + description | ← | ← | ← |
-  | Title, chars per line | — | 12 | 23 | 35 | 47 | 44 |
-  | Description, chars per line | — | 15 | 30 | 45 | 57 | 57 |
-
-  1. **One column: an icon, no text.** The card shows only its icon, large
-     and centred; the title becomes a tooltip and the description is not
-     shown. **Prefer it whenever the icon alone names the thing beyond
-     doubt**: a reader who sees only the picture would say its title without
-     hovering (🔒 for a lock, a phone, a database cylinder, a pump; ✅ ⏳ for
-     a status). If the reader would have to guess (🎭 for smoke tests, 🔁
-     for CI, 🐤 for a canary), give it two columns and a title instead.
-     Always set an icon, and still name the thing in the parent's
-     description or a link label.
-  2. **Two columns: a short title**, one or two words (up to 12 characters
-     on a line). Its description shows one line of about 15 characters:
-     keep it to a few words or leave it out.
-  3. **Three columns and wider: title and description** to the budget above.
-
-  Lines by height (rows): a one-row card shows the title on one line and one
-  line of description. Every extra row adds about five lines of description,
-  and the title may then take two lines:
-
-  | Height (rows) | 1 | 2 | 3 | 4 | 5 | 6 |
-  |---|---|---|---|---|---|---|
-  | Description lines | 1 | 6 | 11 | 16 | 21 | 26 |
-
-  So a 3×1 card holds about 30 characters of description, a 3×2 card about
-  180. If a block needs more, make it bigger or move text to `details`, not
-  the text smaller. `validate` warns about every title and description over
-  its budget, and about a one-column block without an icon.
-- `description` is one short line. Anything longer — explanations, code,
-  lists, caveats — goes into `details`: the block then opens into that text,
-  on a screen of its own, instead of into blocks. It is a small Markdown subset:
-  headings, paragraphs, `-` and `1.` lists, `code`, **bold**, *italic*, fenced
-  code and `https` links. **No tables and no HTML**: they show as raw text.
-  Write a table as a list (`- **0x01** Plant container`).
-- **Show it when showing beats telling**: a line of its own in `details`
-  `![caption](url)` puts a video or a picture across the text — a demo of a
-  feature, an assembly step, a screen recording of a bug, a photo of the
-  board. Use a path **relative to the diagram** (`./media/demo.mp4`) when the
-  file sits next to the `.takesix.json` (a repository, a docs folder); an
-  `https:` link for a file online; a YouTube, Vimeo or Loom page for a video
-  there. Never invent a file or a URL: link only media that the user gave you
-  or that you saw exist. Write the caption as what the reader should notice,
-  and keep the text around it short: the video is the content.
-
-**Draw it yourself**
-- **When the thing has a look, draw it instead of describing it.** `figure`
-  is an inline SVG that fills a card of any size, with the title as a caption
-  under it: a device and its ports, a board's wiring, a floor plan, a screen
-  layout, a packet's fields, a memory map, a curve, a small chart, a map, a
-  state before and after. Ask of every block: "would I sketch this on a
-  whiteboard?" If yes, sketch it. You can draw far more than simple icons:
-  take the space (3×2 cells and more) and draw the real parts, with their real
-  names and numbers.
-- **When not to:** a drawing that only decorates the title (use an `icon`);
-  boxes with arrows (that is what blocks and links are for, and a reader can
-  open those); anything you would have to guess. A drawing is a claim like a
-  sentence: take shapes, counts and values from the source, and say "not to
-  scale" or "example values" in the description when they are.
-- **One or two drawings a screen**, as large as the point they make; the other
-  blocks stay text.
-- **Size.** Give the `viewBox` 100 units per column and 80 per row of the
-  block: `0 0 300 160` for 3×2, `0 0 400 320` for 4×4. The drawing keeps its
-  proportions and is centred. In these units, text is at least 12 (10 for a
-  side note), lines about 2, and nothing that matters is smaller than 8. If
-  it does not fit, make the block larger or draw less, not smaller.
-- **Few words inside**: names of parts and key numbers. The explanation goes
-  into `details` or `children`, and the block opens as usual (the opened screen
-  does not repeat the drawing, so the text must not say "see above").
-- **The caption is one line**: title and description together, about 18
-  characters on two columns, 28 on three, 38 on four, 52 on five, 66 on six.
-  A block one column wide or one row tall shows the drawing alone; title and
-  description go to the tooltip.
-- **Both themes.** Leave the background transparent. Draw lines and text with
-  classes that switch, and use mid tones for the meaning (`#3d6aff` main,
-  `#30a46c` good, `#f5a524` caution, `#e5484d` bad, `#8e8e93` neutral):
-  ```
-  <svg viewBox='0 0 300 160'><style>.l{stroke:#475569;fill:none;stroke-width:2}.t{fill:#334155;font:600 12px sans-serif}.b{fill:#e2e8f0}@media (prefers-color-scheme:dark){.l{stroke:#94a3b8}.t{fill:#e2e8f0}.b{fill:#334155}}</style><rect class='b' x='25' y='40' width='110' height='80' rx='6'/><text class='t' x='80' y='84' text-anchor='middle'>Sensor</text><path d='M135 80h60' stroke='#f5a524' stroke-width='3'/><circle class='l' cx='235' cy='80' r='40'/><text class='t' x='235' y='84' text-anchor='middle'>Pump</text></svg>
-  ```
-- **Strict XML.** The SVG is shown as an image, and an image with one mistake
-  shows nothing: close every tag, quote every attribute (single quotes save
-  escaping in JSON), write `&` as `&amp;`. No scripts, `on…` handlers or
-  outside files; at most 16,384 characters: round the coordinates and repeat
-  shapes with `<defs>` and `<use href='#id'/>`. `validate` checks all this.
-- **Check it with your eyes** when you can open the page or take a
-  screenshot: text inside its box, nothing overlapping, nothing cut off at
-  the edge. When you cannot, do the sums: a character is about 0.6 of the
-  font size wide.
-
-**Blocks or text: where the parent's text goes**
-- A block opens either into child blocks (`children`) or into text
-  (`details`), never both; `validate` rejects a block with both. When a block
-  with children seems to need text of its own, try these in order:
-  1. **Drop** text that only introduces the children ("This section covers…"):
-     the screen header and the cards already say it.
-  2. **Squeeze** an introductory thought into the block's `description`: it
-     shows in full in the header of the opened screen.
-  3. **Move** real content (constraints, a rationale, an example) into a child
-     block of its own, named for what it says ("Constraints", "Why Postgres"),
-     with the text in its `details`; or into the `details` of the children it
-     is about.
-  4. **Fold**: when the children are small (a title and a few words each),
-     remove them and write what they say as this block's `details`.
-- A text block is a leaf: it has no children. Give it a title and
-  description that tell the reader what they will read.
+## Layout and links
 
 **Layout: use the whole grid, and space is a tool**
 
@@ -314,8 +231,9 @@ these rules hold for all of them.
 - **Balance the screen.** Place the blocks as one composition: do not pack
   them into the top-left corner or leave half the screen empty, and do not
   try to fill every cell.
-- **Size a block by what it has to say** (see the widths above): one column
-  for an icon, two for a name, three or more for a name and a sentence.
+- **Size a block by what it has to say or show**: two columns and two rows for
+  a sign with its name, three and more for a drawing with parts; text widths
+  are in `references/text.md`.
   Give more only to the block the level is about (a tall or wide block draws
   the eye first), or when its text needs it. A block much bigger than its
   text reads as an empty box.
@@ -343,21 +261,6 @@ these rules hold for all of them.
   top) and what they lead to on the right (or below). Only a loop in a
   flowchart goes back.
 
-**Nesting follows meaning**
-- If something is part of something else (a table of a database, an endpoint
-  of a service, a step of a stage), it goes into that block's `children`,
-  not beside it on the same level. The tree is the "contains / consists of"
-  relation; links are for everything else.
-- Do not flatten parts and wholes onto one level just because there is room.
-
-**Group by meaning, not to fill the screen**
-- Six is a ceiling, not a target. Three blocks that each mean one thing beat
-  six where some are leftovers. Do not split a block or pull children up only
-  to use the free places.
-- Each level should have one principle of division (by layer, by stage, by
-  domain). A block that does not fit it belongs in another parent, or in
-  `details`.
-
 **Links: only where they matter**
 - A link joins two blocks of one level. To connect parts deep inside two
   blocks, link those two blocks on the level they share and name the parts
@@ -374,19 +277,6 @@ these rules hold for all of them.
 - `style: "dashed"` sets apart an optional or exceptional path; keep the main
   path solid.
 
-**Icons**
-- `icon` is an emoji, a single character, or an inline SVG drawing:
-  `"<svg viewBox='0 0 24 24'>…</svg>"` (one `<svg>` element; `xmlns` may
-  be left out). Draw what no emoji says: a part of the system, a chart
-  trend, a device, a status. The viewer shows it as an image, so scripts,
-  links and external files do nothing.
-- Keep SVGs small and simple: a 24×24 `viewBox`, a few shapes, strokes
-  about 2 wide, and no text inside (it is too small to read). Use colours
-  that read on light and dark backgrounds (mid tones such as `#3d6aff`,
-  `#e5484d`, `#30a46c`, `#f5a524`, `#8e8e93`); not black or white.
-- On a one-column block the icon is the whole card, so make it count. A
-  drawing with more to say than a small mark is a `figure`.
-
 **Colour**
 - `tone` makes a block stand out for a reason: `accent` for the one block to
   look at first, `danger` for what is broken or a dead end, `warning` for a
@@ -398,15 +288,6 @@ these rules hold for all of them.
 - A colour of its own (`"#7a5af8"`) groups blocks by a category the names do
   not cover, like teams or domains; use a mid tone, and only a few of them.
 
-**Structure**
-- Six is a hard limit (the validator rejects seven). When you have more, group
-  them into a parent block that names what they share — but group by meaning
-  even when you are under six (see above).
-- Use short, readable, stable ids (`api-charge`, `db-orders`).
-- Icons are optional; when used, keep them consistent (one per kind of thing,
-  or status marks such as ✅ ⏳ ○ for plans). Flowchart blocks need none: the
-  shape says what they are.
-
 ## Editing an existing diagram
 
 When asked to change a `.takesix.json`, edit the JSON in place, keep existing
@@ -415,7 +296,10 @@ room for a new block, move others with `at`; do not reuse an id.
 
 ## Reference
 
-- `references/format.md` — the full format specification: every field, the
-  grid, validation rules, how links are shown, flowchart symbols.
-- `references/blueprints/` — one file per kind of diagram (see "Pick a
-  blueprint"), and `epic.takesix.json`, an example of composition.
+- `references/drawing.md` — signs, your own SVG, motion and video. **Read it
+  for every `show` screen.**
+- `references/text.md` — how much text fits a card, icons, blocks or text.
+  Read it for every `explain` screen.
+- `references/format.md` — the full format specification.
+- `references/blueprints/` — one file per kind of diagram, and
+  `epic.takesix.json`, an example of composition.
