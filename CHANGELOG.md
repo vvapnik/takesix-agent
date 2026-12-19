@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.0](https://github.com/vvapnik/takesix-agent/compare/v1.2.0...v1.3.0) (2026-12-19)
+
+
+### Features
+
+* **cli:** ready signs, previews and videos for drawn diagrams ([9c13c3b](https://github.com/vvapnik/takesix-agent/commit/9c13c3b664601c1953abd07894672b93632b2340))
+* **skill:** draw what has a look instead of describing it ([aba47a4](https://github.com/vvapnik/takesix-agent/commit/aba47a4174f07b436994855bc508159650751f84))
+* **skill:** show systems and talks, keep explanations as text ([3e64a7f](https://github.com/vvapnik/takesix-agent/commit/3e64a7f46d1ac29f015241e95d67598b8160857a))
+* **skill:** show systems and talks, keep explanations as text ([0ffbf1c](https://github.com/vvapnik/takesix-agent/commit/0ffbf1c593284215fe4318aef8e48da001053f8b))
+* **skill:** videos and pictures in a block's text ([4a088cc](https://github.com/vvapnik/takesix-agent/commit/4a088cc1ab09f4b4e58409c4ea47da752fa966e9))
+
 ## [1.2.0](https://github.com/vvapnik/takesix-agent/compare/v1.1.0...v1.2.0) (2026-11-21)
 
 
