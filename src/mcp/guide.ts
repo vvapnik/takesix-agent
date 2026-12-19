@@ -12,9 +12,13 @@ You have the takesix MCP tools. Where the guide below says to run
 - \`show\` instead of \`takesix.mjs render\`: it validates, writes one
   self-contained HTML file and, in apps that support MCP Apps, shows the
   diagram right in the conversation.
-- \`guide\` with a \`type\` instead of reading \`references/blueprints/<type>.md\`:
-  \`basic\`, \`architecture\`, \`plan\` or \`flowchart\`; \`epic\` gives the
-  example of composition (\`epic.takesix.json\`). The full format is the
+- \`guide\` with a \`type\` instead of reading \`references/<type>.md\` and
+  \`references/blueprints/<type>.md\`: \`drawing\` (read it before any drawn
+  screen) and \`text\`; \`basic\`, \`architecture\`, \`presentation\`, \`plan\` or
+  \`flowchart\`; \`epic\` gives the example of composition.
+  \`kit:…\` figures work in both tools. There is no tool for \`preview\` and
+  \`video\`: without the script, check drawings by their numbers and keep
+  motion in animated SVG. The full format is the
   \`takesix://format\` resource.
 
 Write the document as JSON, validate it, then show it. Reply briefly: the
@@ -31,7 +35,7 @@ export function guideText(skillMd: string): string {
 }
 
 /** Kinds of diagram with a blueprint of their own, and the example of composition. */
-export const BLUEPRINT_TYPES = ['basic', 'architecture', 'plan', 'flowchart', 'epic'] as const
+export const BLUEPRINT_TYPES = ['drawing', 'text', 'basic', 'architecture', 'presentation', 'plan', 'flowchart', 'epic'] as const
 export type BlueprintType = (typeof BLUEPRINT_TYPES)[number]
 
 /** What `guide` returns for one type: the blueprint, or the epic example as JSON. */

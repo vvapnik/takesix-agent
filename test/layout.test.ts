@@ -77,8 +77,8 @@ describe('textHints for a drawing', () => {
 
   it('counts the one line of its caption', () => {
     expect(textHints(drawing('A1:D4', 'Floor plan', 'Two beds, one tank, a pump'))).toEqual([])
-    expect(textHints(drawing('A1:B2', 'Soil moisture', 'One week in June'))).toEqual([
-      'warning /blocks/0: The caption under the drawing of "x" (2×2), title and description, has 29 characters, about 18 fit on its one line; shorten it or move the rest to details',
+    expect(textHints(drawing('A1:B2', 'Soil moisture in June', 'One week'))).toEqual([
+      'warning /blocks/0: The caption of "x" (2×2), title and description together, has 29 characters, about 18 fit under its drawing; shorten it or move the rest to details',
     ])
   })
 

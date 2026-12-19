@@ -8,6 +8,8 @@ import { formatIssues, parseDocument, type TakeSixDocument } from '@takesix/core
 import { PRELOADER_HTML } from '@takesix/react/preloader'
 import { z } from 'zod'
 import { standaloneHtml } from '@takesix/react/standalone'
+import { drawFigures } from '../kit.js'
+import { inlineMedia } from '../media.js'
 import { layoutHints } from '../layout.js'
 import { summarize } from '../summary.js'
 import { creditFromEnv, withCredit } from '../credit.js'
@@ -28,7 +30,7 @@ export interface Assets {
 }
 
 
-const INSTRUCTIONS = `TakeSix turns an answer into a diagram: at most six blocks per screen, and any block opens into up to six more. Use it when the user asks to explain, map or summarize something with structure (a codebase, an architecture, a plan, a process, a document) and the answer would otherwise be long prose. Call \`guide\` once before writing your first diagram, then \`validate\` and \`show\`.`
+const INSTRUCTIONS = `TakeSix turns an answer into a diagram: at most six blocks per screen, and any block opens into up to six more. Use it when the user asks to explain, map, present or summarize something with structure (a codebase, an architecture, a plan, a process, a document, a talk) and the answer would otherwise be long prose. Systems, devices, comparisons and talks are drawn, not written. Call \`guide\` once before writing your first diagram, then \`validate\` and \`show\`.`
 
 const source = {
   document: z.record(z.string(), z.unknown()).optional()
@@ -55,6 +57,10 @@ function load(args: { document?: Record<string, unknown>; file?: string }): Load
       return fail(`Cannot read ${file}: ${(e as Error).message}`)
     }
   }
+  // Short forms of drawings (kit:…, and file:… next to a file) become SVG
+  if (typeof input === 'string') try { input = JSON.parse(input) } catch { /* parseDocument says what is wrong */ }
+  const { problems } = drawFigures(input, file && dirname(file))
+  if (problems.length) return fail(`Some drawings are missing. Fix these and try again:\n${problems.join('\n')}`)
   const result = parseDocument(input)
   if (!result.ok) {
     return fail(`Invalid takesix document. Fix these and try again:\n${formatIssues(result.issues)}`)
@@ -96,10 +102,10 @@ export function createServer(assets: Assets): McpServer {
 
   server.registerTool('guide', {
     title: 'How to write a TakeSix diagram',
-    description: 'The format and the rules that make a TakeSix diagram readable. Read it once before writing your first diagram in a conversation, then once more with the `type` of each kind of diagram you draw: its blueprint (layout, arrows, levels).',
+    description: 'The format and the rules that make a TakeSix diagram readable. Read it once before writing your first diagram in a conversation, then with `type` drawing before any screen that is looked at, and with the type of each kind of diagram: its blueprint (layout, arrows, levels).',
     inputSchema: {
       type: z.enum(BLUEPRINT_TYPES).optional().describe(
-        'The blueprint to read: basic (peers, centred tiles), architecture, plan (to-do, roadmap, talk outline), flowchart (algorithm), or epic for an example that combines them. Leave out for the general guide.'),
+        'What to read: drawing (signs, own SVG, motion), text (screens to read); a blueprint: basic (peers), architecture, presentation (a talk), plan (to-do, roadmap), flowchart (algorithm); or epic for an example that combines them. Leave out for the general guide.'),
     },
     annotations: { readOnlyHint: true },
   }, async ({ type }) => ({
@@ -135,7 +141,7 @@ export function createServer(assets: Assets): McpServer {
     const out = htmlPath(doc, loaded.file, args.output)
     try {
       mkdirSync(dirname(out), { recursive: true })
-      writeFileSync(out, withCredit(standaloneHtml(doc), (args.credit ?? true) && creditFromEnv()))
+      writeFileSync(out, withCredit(standaloneHtml(loaded.file ? inlineMedia(doc, dirname(loaded.file)).document : doc), (args.credit ?? true) && creditFromEnv()))
     } catch (e) {
       return fail(`Cannot write ${out}: ${(e as Error).message}`).error
     }
