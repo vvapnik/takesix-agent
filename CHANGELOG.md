@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/vvapnik/takesix-agent/compare/v1.3.0...v1.4.0) (2026-12-26)
+
+
+### Features
+
+* **viewer:** scroll drawn diagrams on phones ([a1caef5](https://github.com/vvapnik/takesix-agent/commit/a1caef57f06908f19305b075f649f8231bd2ae02))
+* **viewer:** scroll drawn diagrams on phones ([c5a1965](https://github.com/vvapnik/takesix-agent/commit/c5a196538fcd99fc45964074dfa478f6a78cdd4e))
+
 ## [1.3.0](https://github.com/vvapnik/takesix-agent/compare/v1.2.0...v1.3.0) (2026-12-19)
 
 
