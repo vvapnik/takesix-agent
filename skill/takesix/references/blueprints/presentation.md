@@ -11,15 +11,18 @@ Write the thoughts as one sentence each, in order. For every thought ask:
 **what picture proves it, and does something happen in it?** Numbers become
 a chart, a comparison becomes things side by side in one scale, a failure is
 shown failing, "then" and "until" move (see "Motion" in `drawing.md`). A
-thought with no picture is a sentence for the speaker's notes.
+thought with no picture is a sentence for the speaker's notes. The card shows
+what the thought comes to ("nine days late"); how you got there is said by the
+speaker, or is a screen inside.
 
 ## The levels
 
 - **Top level: the talk at a glance.** Three to six parts, each 3×3 or 2×3 with
   a drawing of its one thought; "1 · The problem" as the caption. No arrows.
-- **A part: one large drawing and up to two or three small ones.** Not six equal
-  cards. A part that shows a system (nodes and arrows) takes the architecture
-  blueprint instead.
+- **A part: one large drawing and up to two or three small ones.** Large means
+  seen from the back row, not holding more: a second thought is a second screen.
+  Not six equal cards. A part that shows a system (nodes and arrows) takes the
+  architecture blueprint instead.
 
 ```
 One thought, two supports               A comparison
@@ -73,5 +76,7 @@ A part of "From cron jobs to a job queue":
 
 - Bullet points turned into cards. If the cards could be read aloud as the talk,
   nothing is shown.
+- A slide drawn into a card: a heading, two panels, rows and a verdict in one
+  `figure`. That is a screen with blocks.
 - A sign where the thought needs a picture: a clock does not say "nine days".
 - Six equal tiles on every screen (the top level may have them).

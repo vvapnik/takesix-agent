@@ -3,6 +3,35 @@
 A `figure` fills its card at any size, keeps its proportions and shows the
 block's `title` under it as a caption. Three ways to make one, cheapest first.
 
+## The card is a cover
+
+One picture, one thought. The reader sees up to six cards at once and gives each
+a second; whoever wants more opens it. Before drawing, sort what you know about
+the block:
+
+- **On the card:** the one thing to remember. The result, not the calculation;
+  the thing, not its parts.
+- **A block of its own:** every part that has a name and could be talked about
+  separately. If you are about to write a fourth label into a drawing, or an
+  arrow between named parts, you are drawing `children`: make them blocks and
+  links, which a reader can open.
+- **`details` or speaker notes:** numbers, conditions, exceptions, the example
+  worked through.
+
+**The card of a block with children shows what it is, not what is inside.** The
+same parts drawn on the card and again as blocks say everything twice. The one
+exception is a group of alike things: up to six small signs, nothing between
+them.
+
+| Too full | Unfolded |
+|---|---|
+| "Deploy": a commit → build → tests → approval → three servers, with labels, on one 3×2 card | The card: one package with a tick. Inside: "Build" → "Tests" → "Approval" → "Servers", blocks with links |
+| "Is the new pump better?": six test runs with their readings, two averages, the verdict | The card: two bars, "−30 % power". Inside: the runs as blocks; the arithmetic in `details` |
+| "Warehouse": every aisle with its shelves and the names of the goods | The card: one shelf with boxes, no names. Inside: a block for each aisle |
+
+Many shapes can still be one picture: forty identical boxes and an empty shelf say
+"too much of one thing". Forty boxes to tell apart do not.
+
 ## A node: a sign with a name
 
 **The reader recognises a node by its picture and understands it by the word
@@ -46,12 +75,15 @@ SVG in its place; after changing the file, write `file:…` there again.
 
 **Easy on the eye.** The reader should get it in a second.
 - One idea a drawing. If you need a second sentence to say what it shows, make
-  two drawings.
-- A node: up to about seven simple shapes. A large drawing may have more, and
-  then it is the only such one on its screen.
+  two blocks.
+- A node: up to about seven simple shapes. A large drawing may have more shapes,
+  not more ideas, and then it is the only such one on its screen.
 - Two or three colours, flat, no shadows or gradients. Thick lines (3), round
   ends, air around the parts.
-- Few words inside: names and key numbers. Sentences go to `details`.
+- Few words inside: usually one to three labels, a name or a key number.
+  Letters on chips and numbers on bars are labels too. `validate` warns above
+  six in a drawing (ten in a large one, 12 cells and more) and above twenty on a
+  screen; that is the limit, not the aim. Sentences go to `details`.
 - It must **say something**: what, how many, where, in which order. A picture
   that only decorates the title is a lie about its importance.
 - Draw only what the source says. Shapes, counts and values are claims like

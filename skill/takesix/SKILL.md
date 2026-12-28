@@ -44,7 +44,11 @@ into it and turns it into one HTML file that opens anywhere.
    writes a PNG of every screen. Open the pictures (the top level and every
    screen with a drawing of your own) and fix what is cut off, overlapping,
    empty, off-centre or unclear. With drawings of your own, look once more with
-   `--dark`. No browser on the machine: go on without.
+   `--dark`. No browser on the machine: go on without the pictures.
+   **Then take away.** First drafts are nearly always too full. For every card:
+   say its one thought in a few words, and remove each part of the drawing
+   without which the thought still stands. What you removed and the reader
+   still needs becomes a block inside, `details` or speaker notes.
 8. **Render** one self-contained HTML page:
    ```bash
    node <this-skill-dir>/scripts/takesix.mjs render <topic>.takesix.json -o <topic>.html
@@ -91,7 +95,7 @@ the answer) before you design anything; done in the head, it gets skipped. For a
 | What it is | a sign with its name (`kit:…`) |
 | What it looks like, how it is laid out, how much there is | a drawing of your own |
 | That something moves, changes, or happens in turns | an animated drawing; a story with a beginning and an end: a short video |
-| That it has parts that work together | a diagram of its own inside (`children`) |
+| That it has parts that work together | a diagram of its own inside (`children`); its card shows what it is, not the parts |
 | Rules, reasons, code, numbers to look up | text (`details`) |
 
 For example, "how TakeSix fits together" (24 objects, four on the top level):
@@ -104,6 +108,11 @@ For example, "how TakeSix fits together" (24 objects, four on the top level):
 | The format | top level | sign; opens into drawings of the grid and of nesting |
 | Viewer | top level | sign; opens into its parts |
 | VS Code, Obsidian, wiki, chat… (6) | one group, "Where it opens" | one drawing of all six; a sign each inside |
+
+**A card is a cover, not the contents.** It makes the reader recognise the thing
+and want to open it; one picture, one thought. The depth of a diagram is in its
+levels, never in one busy drawing: a screen holds six blocks so that it can be
+taken in at once, and six drawings with six parts each are thirty-six again.
 
 ## Look or read
 
@@ -170,8 +179,8 @@ it in `meta`, so the checks fit: `"meta": { "takesix.mode": "show" }` or
   (Markdown, speaker notes).
 - **Headers:** the top level shows the document's `title` and `description`, an
   opened block shows its own. So a title must also work as a heading: "The
-  viewer", not "Draws it"; "The species picker" under a drawing that says
-  "Breeder". No "Overview" block.
+  viewer", not "Draws it"; "The job scheduler" under a drawing that says
+  "Cron". No "Overview" block.
 
 ## Pick a blueprint
 

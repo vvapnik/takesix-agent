@@ -17,8 +17,8 @@ You have the takesix MCP tools. Where the guide below says to run
   screen) and \`text\`; \`basic\`, \`architecture\`, \`presentation\`, \`plan\` or
   \`flowchart\`; \`epic\` gives the example of composition.
   \`kit:…\` figures work in both tools. There is no tool for \`preview\` and
-  \`video\`: without the script, check drawings by their numbers and keep
-  motion in animated SVG. The full format is the
+  \`video\`: without the script, check drawings by their numbers, still
+  do the "take away" step card by card, and keep motion in animated SVG. The full format is the
   \`takesix://format\` resource.
 
 Write the document as JSON, validate it, then show it. Reply briefly: the

@@ -67,7 +67,8 @@ technology or product on the drawing, its role in the caption. `kit:…` signs
 cover most of them. One sign per kind of part, the same on every level.
 
 - A group of alike parts is one block whose drawing shows them together (six
-  small signs with their names); it opens into one node each.
+  small signs with their names); it opens into one node each. Parts of different
+  kinds are not drawn on their parent's card: it gets the sign of what it is.
 - **The path of a request is motion.** Draw it once, animated, where the reader
   asks "how does it work?": as a wide block on the level where it happens, not
   over the whole architecture.

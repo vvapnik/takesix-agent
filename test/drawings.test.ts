@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { parseDocument, type TakeSixDocument } from '@takesix/core'
 import { findBrowser, which } from '../src/chrome.js'
 import { KIT, drawFigures, sign } from '../src/kit.js'
-import { pictureHints } from '../src/layout.js'
+import { busyHints, pictureHints } from '../src/layout.js'
 import { inlineMedia } from '../src/media.js'
 import { screens } from '../src/preview.js'
 import { recordVideo, videoSize } from '../src/video.js'
@@ -72,6 +72,25 @@ describe('pictureHints', () => {
     const long = { id: 'a', at: 'A1:F6', title: 'A', figure: sign('gear'), description: 'x'.repeat(260) }
     expect(pictureHints(doc([long], show))[0]).toContain('characters on its cards')
     expect(pictureHints(doc([{ id: 'a', at: 'A1:B1', title: 'Start', shape: 'terminator' }], show))).toEqual([])
+  })
+})
+
+describe('busyHints', () => {
+  const drawn = (id: string, at: string, labels: number, more = {}) => ({ id, at, title: id, figure: `<svg viewBox='0 0 160 96'>${"<text x='1' y='9'>A</text>".repeat(labels)}</svg>`, ...more })
+  it('allows six labels in a drawing and ten in a large one', () => {
+    expect(busyHints(doc([drawn('a', 'A1:B2', 6), drawn('b', 'A3:D5', 10)]))).toEqual([])
+    const out = busyHints(doc([drawn('a', 'A1:B2', 7), drawn('b', 'A3:D5', 11)]))
+    expect(out).toHaveLength(2)
+    expect(out[0]).toContain('/blocks/0/figure: The drawing of "a" has 7 labels, at most 6')
+    expect(out[1]).toContain('at most 10')
+  })
+
+  it('adds up a screen, not its levels', () => {
+    const full = ['A1:B2', 'C1:D2', 'E1:F2', 'A3:B4'].map((at, i) => drawn(`b${i}`, at, 6))
+    expect(busyHints(doc(full))[0]).toContain('24 labels together, at most 20')
+    const inside = [drawn('p', 'A1:B2', 6, { children: full.slice(0, 3) })]
+    expect(busyHints(doc(inside))).toEqual([])
+    expect(busyHints(doc([drawn('p', 'A1:B2', 0, { children: full })]))[0]).toContain('/blocks/0/children: The drawings of the screen "p"')
   })
 })
 
