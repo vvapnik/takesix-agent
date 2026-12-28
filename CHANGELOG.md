@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0](https://github.com/vvapnik/takesix-agent/compare/v1.4.0...v1.5.0) (2026-12-28)
+
+
+### Features
+
+* **skill:** treat a card as a cover, not the contents ([5e4dbb4](https://github.com/vvapnik/takesix-agent/commit/5e4dbb490b1c894cadab28a095110c34a87ea352))
+* **skill:** treat a card as a cover, not the contents ([04f5c1a](https://github.com/vvapnik/takesix-agent/commit/04f5c1ad605877557050bdb80186b94ef12b83e6))
+
 ## [1.4.0](https://github.com/vvapnik/takesix-agent/compare/v1.3.0...v1.4.0) (2026-12-26)
 
 
