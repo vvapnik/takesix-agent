@@ -6,7 +6,7 @@ import { GRID_SIZE, formatIssues, levelAreas, lintLayout, type Area, type Block,
  */
 export function layoutHints(doc: TakeSixDocument): string {
   const issues = formatIssues(lintLayout(doc))
-  const text = [...gapHints(doc), ...textHints(doc), ...pictureHints(doc)]
+  const text = [...gapHints(doc), ...textHints(doc), ...pictureHints(doc), ...busyHints(doc)]
   if (!issues && !text.length) return ''
   return `Layout hints (the document is valid, but these screens read worse):\n${[issues, ...text].filter(Boolean).join('\n')}\n`
 }
@@ -93,13 +93,51 @@ export function pictureHints(doc: TakeSixDocument): string[] {
         out.push(`warning ${path}: ${name} is meant to be looked at, but ${drawn} of its ${blocks.length} blocks have a drawing; give them a "figure" (kit:… or your own SVG), or mark the block "${MODE_KEY}": "explain" if its inside is for reading`)
       }
       const chars = blocks.reduce((n, b) => n + b.title.length + (b.description?.length ?? 0), 0)
-      if (chars > SHOW_CHARS) out.push(`warning ${path}: ${name} has ${chars} characters on its cards, about ${SHOW_CHARS} is enough to look at; move text into details or into the drawings`)
+      if (chars > SHOW_CHARS) out.push(`warning ${path}: ${name} has ${chars} characters on its cards, about ${SHOW_CHARS} is enough to look at; move text into details or into blocks inside`)
     }
     blocks.forEach((b, i) => {
       if (b.children?.length) level(b.children, `${path}/${i}/children`, `The screen "${b.title}"`, modeOf(b.meta, mode))
     })
   }
   level(doc.blocks, '/blocks', 'The top level', modeOf(doc.meta, undefined))
+  return out
+}
+
+// Most labels (`<text>`) in one drawing, and in all drawings of one screen.
+// Set between the approved examples and the first diagrams that were too full:
+// a group of six alike signs with their names still passes.
+const FIGURE_LABELS = 6
+const LARGE_FIGURE_LABELS = 10
+const LARGE_FIGURE_CELLS = 12
+const SCREEN_LABELS = 20
+
+/** Labels in a drawing: its `<text>` elements. Letters on chips and numbers on bars count too. */
+const labels = (figure: string | undefined) => figure?.match(/<text[\s>]/g)?.length ?? 0
+
+/**
+ * Drawings that hold a diagram of their own instead of one thought, and
+ * screens whose drawings together have too much to read.
+ */
+export function busyHints(doc: TakeSixDocument): string[] {
+  const out: string[] = []
+  const level = (blocks: Block[], path: string, name: string) => {
+    const areas = levelAreas(blocks)
+    let total = 0
+    blocks.forEach((b, i) => {
+      const n = labels(b.figure)
+      total += n
+      const a = areas.get(b.id)
+      const most = a && a.width * a.height >= LARGE_FIGURE_CELLS ? LARGE_FIGURE_LABELS : FIGURE_LABELS
+      if (n > most) {
+        out.push(`warning ${path}/${i}/figure: The drawing of "${b.id}" has ${n} labels, at most ${most} can be taken in; a card is a cover: keep its one thought and make the named parts ${b.children?.length ? 'visible only in the blocks inside' : 'blocks inside (children), or move them to details'}`)
+      }
+    })
+    if (total > SCREEN_LABELS) out.push(`warning ${path}: The drawings of ${name} have ${total} labels together, at most ${SCREEN_LABELS} can be taken in at once; simplify the fullest cards`)
+    blocks.forEach((b, i) => {
+      if (b.children?.length) level(b.children, `${path}/${i}/children`, `the screen "${b.title}"`)
+    })
+  }
+  level(doc.blocks, '/blocks', 'the top level')
   return out
 }
 
